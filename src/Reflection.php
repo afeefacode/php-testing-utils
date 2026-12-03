@@ -13,7 +13,10 @@ class Reflection
     public static function invokeProtectedMethod($object, string $methodName, ...$arguments)
     {
         $rm = new \ReflectionMethod($object, $methodName);
-        $rm->setAccessible(true);
+        // ab PHP 8.1 wirkungslos, ab 8.5 deprecated
+        if (PHP_VERSION_ID < 80100) {
+            $rm->setAccessible(true);
+        }
         return $rm->invoke($object, ...$arguments);
     }
 
@@ -26,7 +29,9 @@ class Reflection
                 $rp = [];
                 /** \ReflectionProperty $p */
                 foreach ($rc->getProperties() as $p) {
-                    $p->setAccessible(true);
+                    if (PHP_VERSION_ID < 80100) {
+                        $p->setAccessible(true);
+                    }
                     $rp[$p->getName()] = $p->getValue($object);
                 }
                 $properties = array_merge($rp, $properties);
